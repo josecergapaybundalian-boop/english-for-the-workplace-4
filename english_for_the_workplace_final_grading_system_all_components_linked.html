@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students Final Grading System - English for the Workplace</title>
+<style>
+:root{
+  --navy:#101b35;--navy2:#172747;--panel:#1b2d50;--line:rgba(148,190,255,.18);
+  --cyan:#63d5f5;--text:#f4f7ff;--muted:#a9b7d0;--green:#55d6a2;
+  --shadow:0 16px 42px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 0%,#233d68 0,transparent 34%),linear-gradient(135deg,#0a1225,#142442 58%,#0b1730);color:var(--text);font-family:"Segoe UI",Arial,sans-serif;line-height:1.5}
+header{display:flex;align-items:center;gap:18px;padding:18px clamp(16px,4vw,48px);background:rgba(7,15,31,.82);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}
+header img{width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 4px 10px #0006)}
+header h1{font-size:clamp(19px,2.4vw,27px);margin:0;color:var(--cyan);letter-spacing:.2px}
+header small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:3px}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px clamp(16px,4vw,48px);background:rgba(18,33,60,.72);border-bottom:1px solid var(--line)}
+.action-group{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+button,.home-btn{font:inherit;cursor:pointer;border:1px solid rgba(99,213,245,.32);border-radius:10px;padding:9px 13px;color:#aeeeff;background:#1b3154;text-decoration:none;font-size:13px;transition:.2s}
+button:hover,.home-btn:hover{transform:translateY(-1px);background:#28517b;color:white}
+.btn-fullscreen{border-color:#248d70;color:#8df0c9;background:#123c39}
+.btn-sheets{border-color:#9661cb;color:#d8b5ff;background:#392653}
+.btn-reset{border-color:#bd8b32;color:#ffdc8b;background:#45351c}
+.btn-print{border-color:#2387b4;color:white;background:linear-gradient(135deg,#087eae,#145a91)}
+.wrap{width:min(1600px,95%);margin:26px auto 40px}
+.panel{background:rgba(20,36,65,.88);border:1px solid var(--line);border-radius:18px;padding:clamp(17px,2.5vw,30px);box-shadow:var(--shadow);margin-bottom:22px}
+.panel h2{margin:0 0 7px;color:var(--cyan);font-size:21px}
+.intro{margin:0 0 20px;color:var(--muted);font-size:14px}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:20px}
+.summary-card{padding:16px 18px;border-radius:14px;background:linear-gradient(145deg,rgba(47,75,119,.72),rgba(24,43,76,.8));border:1px solid var(--line)}
+.course-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}
+.course-card h3{margin:0 0 9px;color:var(--cyan);font-size:14px}
+.course-card p{margin:5px 0;color:#edf4ff;font-size:12px;line-height:1.55}
+.course-card p b{color:#9ce8ff}
+
+.summary-card span{display:block;color:var(--muted);font-size:12px}
+.summary-card strong{display:block;font-size:25px;color:white;margin-top:3px}
+.component-grid{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));gap:12px;margin:18px 0 22px}
+.component{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;padding:16px 14px;background:linear-gradient(155deg,rgba(43,67,105,.9),rgba(22,39,70,.9));min-height:112px}
+.component:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-36px;top:-40px;background:rgba(99,213,245,.09)}
+.component .weight{font-size:26px;font-weight:800;color:var(--cyan);line-height:1.2}
+.component .label{font-size:13px;font-weight:650;margin-top:8px}
+.component .max{font-size:11px;color:var(--muted);margin-top:3px}
+.instructions{color:var(--muted);font-size:13px;margin:0 0 13px}
+.grade-scale{border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin:12px 0 18px;background:rgba(11,25,48,.55)}
+.grade-scale h3{margin:0 0 9px;color:var(--cyan);font-size:14px}
+.grade-scale-grid{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:7px}
+.grade-scale-grid span{padding:7px 9px;border-radius:8px;background:rgba(55,83,127,.35);font-size:12px;color:#e8f1ff}
+.grade-scale-grid b{color:var(--green);margin-left:4px}
+
+.toolbar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:12px 0}
+.search{background:#0e1b33;border:1px solid var(--line);border-radius:10px;color:white;padding:10px 12px;min-width:min(100%,290px);outline:none}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:70vh}
+table{width:100%;border-collapse:collapse;min-width:1120px;white-space:nowrap}
+th,td{padding:10px 9px;border-bottom:1px solid rgba(170,195,235,.12);text-align:center;font-size:12px}
+th{position:sticky;top:0;background:#12213d;color:#9ce8ff;z-index:2;font-size:11px;letter-spacing:.2px}
+th.name-col,td.name{text-align:left;min-width:235px}
+td.id{font-family:Consolas,monospace;color:#9dc8ff}
+td.name{font-weight:600;white-space:normal;min-width:250px} .name-en{display:block;color:#f4f7ff}.name-th{display:block;color:#a9c7e8;font-size:11px;font-weight:500;margin-top:2px}
+.score-input{width:72px;padding:8px 5px;border-radius:8px;border:1px solid rgba(99,213,245,.28);background:#0d1a31;color:white;text-align:center;font-weight:700;font-size:13px}
+.score-input:focus{outline:2px solid var(--cyan);border-color:transparent}
+.score-input.invalid{border-color:#ff718b;background:#401d32}
+.assessment-input{width:78px;min-width:68px}
+.assessment-input::-webkit-inner-spin-button,.assessment-input::-webkit-outer-spin-button{opacity:1}
+td.total{font-size:14px;font-weight:800;color:var(--green)}
+td.grade{font-weight:800;color:#ffe29a}
+tr:hover td{background:rgba(99,213,245,.045)}
+footer{text-align:center;color:#8395b4;padding:20px;font-size:12px;border-top:1px solid var(--line)}
+@media(max-width:1000px){.component-grid{grid-template-columns:repeat(3,minmax(140px,1fr))}.course-info-grid{grid-template-columns:1fr 1fr}.grade-scale-grid{grid-template-columns:repeat(2,minmax(140px,1fr))}}
+@media(max-width:650px){header{align-items:flex-start}header img{width:52px;height:52px}.summary{grid-template-columns:1fr}.course-info-grid{grid-template-columns:1fr}.component-grid{grid-template-columns:repeat(2,minmax(130px,1fr))}.actions{align-items:flex-start}}
+@media print{
+ @page{size:A4 landscape;margin:7mm}
+ body{background:white!important;color:#111!important}
+ header,.actions,footer,.no-print{display:none!important}
+ .wrap{width:100%;margin:0}
+ .panel{background:white!important;color:#111!important;border:0;box-shadow:none;padding:0;margin:0}
+ .panel h2{color:#12345a!important;font-size:16px}
+ .intro,.instructions{color:#444!important}
+ .summary-card,.component{background:#f3f6fa!important;border:1px solid #b8c4d3!important;color:#111!important}
+ .summary-card span,.component .max{color:#444!important}\n .name-en,.name-th{color:#111!important;font-size:7px!important}
+ .summary-card strong,.component .weight,.component .label{color:#12345a!important}
+ .component-grid{gap:5px;margin:8px 0}
+ .component{min-height:0;padding:7px}
+ .component .weight{font-size:16px}
+ .component .label{font-size:9px}
+ .component .max{font-size:8px}
+ .summary{margin-bottom:8px}\n .grade-scale{padding:5px;margin:5px 0}\n .grade-scale h3{font-size:9px;margin-bottom:3px;color:#12345a!important}\n .grade-scale-grid{grid-template-columns:repeat(4,1fr);gap:2px}\n .grade-scale-grid span{font-size:7px;padding:2px;color:#222;background:#f3f6fa!important}\n .grade-scale-grid b{color:#075b43!important}
+ .course-info-grid{gap:5px;margin:6px 0}
+ .course-card{padding:6px}
+ .course-card h3{font-size:9px;margin-bottom:3px;color:#12345a!important}
+ .course-card p{font-size:7px!important;margin:1px 0;color:#222!important}
+ .course-card p b{color:#12345a!important}
+ .summary-card{padding:6px}
+ .summary-card strong{font-size:15px}
+ .table-wrap{overflow:visible;max-height:none;border:1px solid #777}
+ table{min-width:0;width:100%;font-size:7px}
+ th,td{font-size:7px!important;padding:3px 2px!important;color:#111!important;border:1px solid #aaa!important}
+ th{position:static;background:#e8eef6!important;color:#12345a!important}
+ .score-input{width:40px;padding:1px;background:white!important;color:#111!important;border:0;font-size:7px}
+ td.total,td.grade{color:#075b43!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <img src="https://image2url.com/r2/default/images/1769014503355-aed3a663-edee-4712-974b-a5aa8787a845.png" alt="Chumphon Vocational College Logo">
+  <h1>Chumphon Vocational College<small>Students Final Grading System</small></h1>
+</header>
+<nav class="actions">
+  <div class="action-group">
+    <a href="index.html" class="home-btn">🏠 <span data-en="Home" data-th="หน้าหลัก">Home</span></a>
+    <span style="font-size:13px;color:var(--muted)">Course Code: <strong style="color:var(--cyan)">20000-1204</strong></span>
+  </div>
+  <div class="action-group">
+    <button onclick="toggleFullscreen()" class="btn-fullscreen">⛶ <span data-en="Fullscreen" data-th="เต็มจอ">Fullscreen</span></button>
+    <button onclick="toggleLanguage()" id="langToggleBtn">🌐 Language / ภาษา: <strong id="currentLangLabel">English</strong></button>
+    <a href="https://docs.google.com/spreadsheets/d/1vI-c906ZkL9-vqygRELRX8WAOoGL-nxo7hDTx2LQzZM/edit" target="_blank" rel="noopener" class="home-btn btn-sheets">📊 <span data-en="Google Sheet Form" data-th="ฟอร์ม Google Sheets">Google Sheet Form</span></a>
+    <button onclick="resetData()" class="btn-reset">🔄 <span data-en="Reset Data" data-th="รีเซ็ตข้อมูล">Reset Data</span></button>
+    <button onclick="window.print()" class="btn-print">🖨️ <span data-en="Print / Save PDF" data-th="พิมพ์ / บันทึก PDF">Print / Save PDF</span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+<section class="panel">
+  <h2 data-en="Final Grade Overview" data-th="ภาพรวมคะแนนผลการเรียน">Final Grade Overview</h2>
+  <p class="intro" data-en="Affective Domain, Carry Out, and Workloads are linked to their source pages. Midterm and Final Assessment scores can be entered or edited directly in this table; submitted exam scores are used as the starting values when no manual score has been saved." data-th="คะแนนด้านจิตพิสัย การปฏิบัติงาน และภาระงานเชื่อมโยงจากหน้าต้นทาง สามารถกรอกหรือแก้ไขคะแนนสอบกลางภาคและปลายภาคได้โดยตรงในตารางนี้">Affective Domain, Carry Out, and Workloads are linked to their source pages. Midterm and Final Assessment scores can be entered or edited directly in this table; submitted exam scores are used as the starting values when no manual score has been saved.</p>
+  <div class="course-info-grid">
+    <div class="summary-card course-card">
+      <h3 data-en="Course Information" data-th="ข้อมูลรายวิชา">Course Information</h3>
+      <p><b data-en="Course Title:" data-th="ชื่อวิชา:">Course Title:</b> <span data-en="English for the Workplace" data-th="ภาษาอังกฤษสถานประกอบการ">English for the Workplace</span></p>
+      <p><b data-en="Course Code:" data-th="รหัสวิชา:">Course Code:</b> 20000-1204</p>
+      <p><b data-en="Group Code:" data-th="รหัสกลุ่ม:">Group Code:</b> 682191004</p>
+    </div>
+    <div class="summary-card course-card">
+      <h3 data-en="Class &amp; Schedule" data-th="ชั้นเรียนและตารางสอน">Class &amp; Schedule</h3>
+      <p><b data-en="Section:" data-th="กลุ่มเรียน:">Section:</b> <span data-en="Voc. 2/4 Digital Business (MEP)" data-th="ปวช. 2/4 ธุรกิจดิจิทัล (MEP)">Voc. 2/4 Digital Business (MEP)</span></p>
+      <p><b data-en="Schedule:" data-th="เวลาเรียน:">Schedule:</b> <span data-en="Tuesday 08:00–10:00 (Room 1021)" data-th="วันอังคาร 08:00–10:00 น. (ห้อง 1021)">Tuesday 08:00–10:00 (Room 1021)</span></p>
+      <p><b data-en="Instructor:" data-th="ผู้สอน:">Instructor:</b> Mr. Jose Cer Gapay Bundalian</p>
+    </div>
+    <div class="summary-card course-card">
+      <h3 data-en="Enrollment Summary" data-th="สรุปยอดนักศึกษา">Enrollment Summary</h3>
+      <p><b data-en="Total Students:" data-th="จำนวนนักศึกษาทั้งหมด:">Total Students:</b> <span id="enrollmentTotal">33</span></p>
+      <p><b data-en="Male Students:" data-th="นักศึกษาชาย:">Male Students:</b> 16</p>
+      <p><b data-en="Female Students:" data-th="นักศึกษาหญิง:">Female Students:</b> 17</p>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="summary-card"><span data-en="Total Students: 33" data-th="จำนวนนักศึกษาทั้งหมด: 33 คน">Total Students: 33</span><strong id="studentCount">32</strong></div>
+    <div class="summary-card"><span data-en="Maximum Final Score" data-th="คะแนนรวมสูงสุด">Maximum Final Score</span><strong>100 <small style="font-size:13px">/ 100</small></strong></div>
+    <div class="summary-card"><span data-en="Class Average" data-th="คะแนนเฉลี่ยของชั้นเรียน">Class Average</span><strong id="classAverage">0.00</strong></div>
+  </div>
+
+  <div class="component-grid">
+    <div class="component"><div class="weight">20%</div><div class="label" data-en="Affective Domain" data-th="ด้านจิตพิสัย">Affective Domain</div><div class="max" data-en="Maximum score: 20 points" data-th="คะแนนเต็ม: 20 คะแนน">Maximum score: 20 points</div></div>
+    <div class="component"><div class="weight">20%</div><div class="label" data-en="Carry Out" data-th="การปฏิบัติงาน">Carry Out</div><div class="max" data-en="Maximum score: 20 points" data-th="คะแนนเต็ม: 20 คะแนน">Maximum score: 20 points</div></div>
+    <div class="component"><div class="weight">20%</div><div class="label" data-en="Workloads" data-th="ภาระงาน">Workloads</div><div class="max" data-en="Maximum score: 20 points" data-th="คะแนนเต็ม: 20 คะแนน">Maximum score: 20 points</div></div>
+    <div class="component"><div class="weight">20%</div><div class="label" data-en="Midterm / Assessment" data-th="สอบกลางภาค / การประเมิน">Midterm / Assessment</div><div class="max" data-en="Maximum score: 20 points" data-th="คะแนนเต็ม: 20 คะแนน">Maximum score: 20 points</div></div>
+    <div class="component"><div class="weight">20%</div><div class="label" data-en="Final Assessment" data-th="การประเมินปลายภาค">Final Assessment</div><div class="max" data-en="Maximum score: 20 points" data-th="คะแนนเต็ม: 20 คะแนน">Maximum score: 20 points</div></div>
+  </div>
+  <p class="instructions" data-en="Midterm / Assessment and Final Assessment are fillable below. Enter a score for each student (0–20 points for each). Scores save automatically in this browser and immediately update the Final Score and Grade Point. Affective Domain, Carry Out, and Workloads remain linked to their source pages." data-th="สามารถกรอกคะแนนสอบกลางภาคและปลายภาคได้ในตารางด้านล่าง คะแนนจะบันทึกอัตโนมัติและคำนวณคะแนนรวมกับเกรดทันที ส่วนคะแนนด้านจิตพิสัย การปฏิบัติงาน และภาระงานยังเชื่อมโยงจากหน้าต้นทาง">Midterm / Assessment and Final Assessment are fillable below. Enter a score for each student (0–20 points for each). Scores save automatically in this browser and immediately update the Final Score and Grade Point. Affective Domain, Carry Out, and Workloads remain linked to their source pages.</p>
+  <div class="grade-scale">
+    <h3 data-en="Final Grade Point Scale" data-th="เกณฑ์คะแนนระดับผลการเรียน">Final Grade Point Scale</h3>
+    <div class="grade-scale-grid">
+      <span>Total 50–54 = <b>1.0</b></span>
+      <span>Total 55–59 = <b>1.5</b></span>
+      <span>Total 60–64 = <b>2.0</b></span>
+      <span>Total 65–69 = <b>2.5</b></span>
+      <span>Total 70–74 = <b>3.0</b></span>
+      <span>Total 75–79 = <b>3.5</b></span>
+      <span>Total 80 and above = <b>4.0</b></span>
+      <span data-en="Below 50 = 0.0" data-th="ต่ำกว่า 50 = 0.0">Below 50 = 0.0</span>
+    </div>
+  </div>
+  <div class="toolbar no-print">
+    <strong data-en="Student Score Sheet" data-th="ตารางคะแนนนักศึกษา">Student Score Sheet</strong>
+    <input class="search" id="studentSearch" type="search" placeholder="Search by student name or ID..." oninput="filterStudents()">
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Student ID</th><th class="name-col">Student Name / ชื่อนักศึกษา</th>
+          <th>Affective<br>Domain<br>/ 20</th><th>Carry Out<br>/ 20</th><th>Workloads<br>/ 20</th>
+          <th>Midterm /<br>Assessment<br>/ 20</th><th>Final<br>Assessment<br>/ 20</th><th>Final Score<br>/ 100</th><th>Grade Point<br>เกรด</th>
+        </tr>
+      </thead>
+      <tbody id="gradeRows"></tbody>
+    </table>
+  </div>
+</section>
+</main>
+<footer>© 2026 Chumphon Vocational College — Academic Affairs Division — All Rights Reserved.</footer>
+
+<script>
+const students = [{"id":"68219100112","name":"Ms. กนกพร พางาม","gender":"F","nameTh":"นางสาวกนกพร พางาม"},{"id":"68219100113","name":"Ms. กนกวรรณ สุพรรณดิษฐ์","gender":"F","nameTh":"นางสาวกนกวรรณ สุพรรณดิษฐ์"},{"id":"68219100114","name":"Ms. กชกร ทองสวี","gender":"F","nameTh":"นางสาวกชกร ทองสวี"},{"id":"68219100115","name":"Ms. จิรัชยา ขุนพิลึก","gender":"F","nameTh":"นางสาวจิรัชยา ขุนพิลึก"},{"id":"68219100116","name":"Ms. ชนาพร จันทร์วิเชียร","gender":"F","nameTh":"นางสาวชนาพร จันทร์วิเชียร"},{"id":"68219100117","name":"Ms. ชนาภา นุ่มลืมคิด","gender":"F","nameTh":"นางสาวชนาภา นุ่มลืมคิด"},{"id":"68219100118","name":"Ms. ชลดา กายขุนทด","gender":"F","nameTh":"นางสาวชลดา กายขุนทด"},{"id":"68219100119","name":"Ms. ชุติมา ยิกุสังข์","gender":"F","nameTh":"นางสาวชุติมา ยิกุสังข์"},{"id":"68219100120","name":"Ms. ญาณิศา คำแก้ว","gender":"F","nameTh":"นางสาวญาณิศา คำแก้ว"},{"id":"68219100121","name":"Ms. ฐิติภรณ์ มาลัยทอง","gender":"F","nameTh":"นางสาวฐิติภรณ์ มาลัยทอง"},{"id":"68219100123","name":"Ms. พัชณิดา คำขจร","gender":"F","nameTh":"นางสาวพัชณิดา คำขจร"},{"id":"68219100125","name":"Ms. สรวงสุดา บำรุงราษฎร์","gender":"F","nameTh":"นางสาวสรวงสุดา บำรุงราษฎร์"},{"id":"68219100126","name":"Ms. สิริพร จินตวรณ์","gender":"F","nameTh":"นางสาวสิริพร จินตวรณ์"},{"id":"68219100127","name":"Ms. สุพรรษา ชาเชียงทุ่ง","gender":"F","nameTh":"นางสาวสุพรรษา ชาเชียงทุ่ง"},{"id":"68219100128","name":"Ms. อนัญญา ฤทธิ์ชัยภูมิ","gender":"F","nameTh":"นางสาวอนัญญา ฤทธิ์ชัยภูมิ"},{"id":"68219100129","name":"Ms. อริสรา ชะเอมโอษฐ","gender":"F","nameTh":"นางสาวอริสรา ชะเอมโอษฐ"},{"id":"68219100130","name":"Mr. กฤตพร บ่อเงิน","gender":"M","nameTh":"นายกฤตพร บ่อเงิน"},{"id":"68219100131","name":"Mr. จีรวัชน์ ศรีสุวรรณ์","gender":"M","nameTh":"นายจีรวัชน์ ศรีสุวรรณ์"},{"id":"68219100132","name":"Mr. ญาณพัฒน์ แย้มลังกา","gender":"M","nameTh":"นายญาณพัฒน์ แย้มลังกา"},{"id":"68219100133","name":"Mr. ณัฐพล กระจ่าง","gender":"M","nameTh":"นายณัฐพล กระจ่าง"},{"id":"68219100134","name":"Mr. ธนดล เดชพล","gender":"M","nameTh":"นายธนดล เดชพล"},{"id":"68219100135","name":"Mr. ธรกร ฉิมธง","gender":"M","nameTh":"นายธรกร ฉิมธง"},{"id":"68219100136","name":"Mr. ธีรภัทร พุ่มพวง","gender":"M","nameTh":"นายธีรภัทร พุ่มพวง"},{"id":"68219100137","name":"Mr. ธีรศานต์ ผุดผ่อง","gender":"M","nameTh":"นายธีรศานต์ ผุดผ่อง"},{"id":"68219100139","name":"Mr. โรจนธร เภอบางเข็ม","gender":"M","nameTh":"นายโรจนธร เภอบางเข็ม"},{"id":"68219100140","name":"Mr. วรรณชัย จงดี","gender":"M","nameTh":"นายวรรณชัย จงดี"},{"id":"68219100141","name":"Mr. วริทธิ์ จูมนา","gender":"M","nameTh":"นายวริทธิ์ จูมนา"},{"id":"68219100142","name":"Mr. ศรัณยู เสาวรส","gender":"M","nameTh":"นายศรัณยู เสาวรส"},{"id":"68219100143","name":"Mr. สกานต์ ใจชื่อ","gender":"M","nameTh":"นายสกานต์ ใจชื่อ"},{"id":"68219100144","name":"Mr. สิทธิศักดิ์ รำมะนา","gender":"M","nameTh":"นายสิทธิศักดิ์ รำมะนา"},{"id":"68219100145","name":"Mr. อนันต์ยศ เท่าบุรี","gender":"M","nameTh":"นายอนันต์ยศ เท่าบุรี"},{"id":"68219100147","name":"Mr. อภิสิทธิ์ ภู่นุ้ย","gender":"M","nameTh":"นายอภิสิทธิ์ ภู่นุ้ย"},{"id":"69219100172","name":"Ms. ฐิตาภรณ์ อนุรักษนิยม","gender":"F","nameTh":"นางสาวฐิตาภรณ์ อนุรักษนิยม"}];
+const components = [
+  {key:"affective", max:20},
+  {key:"carryOut", max:20},
+  {key:"workloads", max:20},
+  {key:"midterm", max:20},
+  {key:"final", max:20}
+];
+const STORAGE_KEY = "cpvc_english_for_the_workplace_sec4_final_grading_system_v1";
+let scores = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+const LINKED_ATTENDANCE_KEY = "cpvc_students_final_grading_system_v1";
+const MANUAL_ASSESSMENT_KEY = "cpvc_english_for_the_workplace_final_grading_manual_assessment_scores_v1";
+let manualAssessmentScores = {};
+try { manualAssessmentScores = JSON.parse(localStorage.getItem(MANUAL_ASSESSMENT_KEY) || "{}") || {}; } catch (e) { manualAssessmentScores = {}; }
+let currentLang = "en";
+
+// Import Carry Out and Workloads totals submitted by the attendance/grading page.
+// Affective Domain, Midterm, and Final Exam pages also write directly to this grading store.
+function syncCarryOutAndWorkloads() {
+  let linked = {};
+  try { linked = JSON.parse(localStorage.getItem(LINKED_ATTENDANCE_KEY) || "{}") || {}; }
+  catch (e) { linked = {}; }
+  let changed = false;
+  students.forEach(student => {
+    const incoming = linked[student.id];
+    if (!incoming) return;
+    if (!scores[student.id]) scores[student.id] = {};
+    ["carryOut", "workloads"].forEach(key => {
+      const value = Number(incoming[key]);
+      if (incoming[key] !== undefined && Number.isFinite(value)) {
+        const bounded = Math.min(20, Math.max(0, value));
+        if (scores[student.id][key] !== bounded) {
+          scores[student.id][key] = bounded;
+          changed = true;
+        }
+      }
+    });
+  });
+  if (changed) localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+}
+
+function toggleFullscreen(){
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen?.().catch(err=>alert("Unable to enable fullscreen: "+err.message));
+  }else if(document.exitFullscreen){document.exitFullscreen();}
+}
+function studentScore(id,key){
+  if(key === "midterm" || key === "final"){
+    const manual = manualAssessmentScores[id]?.[key];
+    if(manual !== undefined && manual !== "") return Number(manual);
+  }
+  const value = scores[id]?.[key];
+  return value === undefined || value === "" ? 0 : Number(value);
+}
+function totalScore(id){return components.reduce((sum,c)=>sum+studentScore(id,c.key),0);}
+function gradeFor(total){
+  if(total>=80)return "4.0";
+  if(total>=75)return "3.5";
+  if(total>=70)return "3.0";
+  if(total>=65)return "2.5";
+  if(total>=60)return "2.0";
+  if(total>=55)return "1.5";
+  if(total>=50)return "1.0";
+  return "0.0";
+}
+function renderRows(){
+  const tbody=document.getElementById("gradeRows");
+  tbody.innerHTML=students.map((s,i)=>{
+    const total=totalScore(s.id);
+    const inputs=components.map(c=>{
+      const value=studentScore(s.id,c.key);
+      if(c.key === "midterm" || c.key === "final"){
+        const manual = manualAssessmentScores[s.id]?.[c.key];
+        const displayValue = manual !== undefined && manual !== "" ? Number(manual) : value;
+        return `<td><input class="score-input assessment-input" type="number" min="0" max="20" step="0.01" inputmode="decimal" value="${Number(displayValue).toFixed(2)}" aria-label="${c.key} score for ${s.name}" onchange="updateScore('${s.id}','${c.key}',this)" oninput="validateInput(this,20)" title="Enter ${c.key === 'midterm' ? 'Midterm / Assessment' : 'Final Assessment'} score (0–20)"> <small>/ 20</small></td>`;
+      }
+      return `<td class="total linked-cell" title="Automatically linked from its source page">${value.toFixed(2)} <small>/ ${c.max}</small></td>`;
+    }).join("");
+    return `<tr data-search="${(s.id+" "+s.name+" "+s.nameTh).toLowerCase()}">
+      <td>${i+1}</td><td class="id">${s.id}</td><td class="name"><span class="name-en">${s.name}</span><span class="name-th">${s.nameTh}</span></td>
+      ${inputs}<td class="total" id="total-${s.id}">${total.toFixed(2)}</td><td class="grade" id="grade-${s.id}">${gradeFor(total)}</td>
+    </tr>`;
+  }).join("");
+  updateAverage();
+}
+function validateInput(input,max){
+  const n=Number(input.value);
+  input.classList.toggle("invalid",input.value!=="" && (!Number.isFinite(n)||n<0||n>max));
+}
+function updateScore(id,key,input){
+  const max = 20;
+  const value = input.value === "" ? "" : Number(input.value);
+  if(value !== "" && (!Number.isFinite(value) || value < 0 || value > max)){
+    alert(`Please enter a score from 0 to ${max}.`);
+    input.value = manualAssessmentScores[id]?.[key] ?? scores[id]?.[key] ?? "";
+    input.classList.remove("invalid");
+    return;
+  }
+  if(!manualAssessmentScores[id]) manualAssessmentScores[id] = {};
+  if(value === "") delete manualAssessmentScores[id][key];
+  else manualAssessmentScores[id][key] = value;
+  if(Object.keys(manualAssessmentScores[id]).length === 0) delete manualAssessmentScores[id];
+  localStorage.setItem(MANUAL_ASSESSMENT_KEY, JSON.stringify(manualAssessmentScores));
+  const total = totalScore(id);
+  document.getElementById(`total-${id}`).textContent = total.toFixed(2);
+  document.getElementById(`grade-${id}`).textContent = gradeFor(total);
+  updateAverage();
+}
+function updateAverage(){
+  const average=students.length?students.reduce((sum,s)=>sum+totalScore(s.id),0)/students.length:0;
+  document.getElementById("classAverage").textContent=average.toFixed(2);
+}
+function filterStudents(){
+  const q=document.getElementById("studentSearch").value.trim().toLowerCase();
+  document.querySelectorAll("#gradeRows tr").forEach(row=>{
+    row.style.display=row.dataset.search.includes(q)?"":"none";
+  });
+}
+function toggleLanguage(){
+  currentLang=currentLang==="en"?"th":"en";
+  document.documentElement.lang=currentLang;
+  document.querySelectorAll("[data-en]").forEach(el=>el.textContent=el.getAttribute("data-"+currentLang));
+  document.getElementById("currentLangLabel").textContent=currentLang==="en"?"English":"ไทย (Thai)";
+  document.getElementById("studentSearch").placeholder=currentLang==="en"?"Search by student name or ID...":"ค้นหาด้วยชื่อหรือรหัสนักศึกษา...";
+}
+function resetData(){
+  const message=currentLang==="en"?"Are you sure you want to clear all student scores?":"คุณแน่ใจหรือไม่ว่าต้องการล้างคะแนนของนักศึกษาทั้งหมด?";
+  if(confirm(message)){
+    scores={};
+    manualAssessmentScores={};
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(MANUAL_ASSESSMENT_KEY);
+    renderRows();
+  }
+}
+document.getElementById("studentCount").textContent=students.length;
+syncCarryOutAndWorkloads();
+renderRows();
+
+// Keep Carry Out and Workloads synchronized when the attendance/grading page
+// submits updated totals in another tab on the same browser and website origin.
+window.addEventListener("storage", function(event) {
+  if (event.key === LINKED_ATTENDANCE_KEY) {
+    syncCarryOutAndWorkloads();
+    renderRows();
+  } else if (event.key === STORAGE_KEY) {
+    try { scores = JSON.parse(event.newValue || "{}") || {}; }
+    catch (e) { scores = {}; }
+    renderRows();
+  }
+});
+</script>
+</body>
+</html>
